@@ -1,0 +1,72 @@
+workflow:
+  name: content_generation_flow
+  description: 完整的内容生成工作流：从选题到发布的全流程
+  
+  steps:
+    - id: step1
+      name: 需求分析
+      agent: planner
+      action: analyze_requirement
+      input: user_task
+      output: task_analysis
+      
+    - id: step2
+      name: 任务规划
+      agent: planner
+      action: create_plan
+      input: task_analysis
+      output: execution_plan
+      
+    - id: step3
+      name: 内容创作
+      agent: executor
+      action: generate_content
+      input: execution_plan
+      output: raw_content
+      
+    - id: step4
+      name: SEO优化
+      agent: seo
+      action: optimize_seo
+      input: raw_content
+      output: seo_content
+      
+    - id: step5
+      name: 质量评审
+      agent: critic
+      action: review_content
+      input: seo_content
+      output: review_report
+      
+    - id: step6
+      name: 改进优化
+      agent: executor
+      action: improve_content
+      input: 
+        - seo_content
+        - review_report
+      output: final_content
+      condition: review_report.score < 8
+      
+    - id: step7
+      name: 格式化输出
+      agent: output
+      action: format_output
+      input: final_content
+      output: formatted_content
+      
+    - id: step8
+      name: 数据保存
+      action: save_to_dataset
+      input:
+        - user_task
+        - final_content
+        - review_report
+      output: training_record
+
+  # 工作流配置
+  config:
+    max_iterations: 3  # 最大迭代次数
+    quality_threshold: 0.8  # 质量阈值
+    auto_retry: true  # 自动重试
+    save_intermediate: true  # 保存中间结果
